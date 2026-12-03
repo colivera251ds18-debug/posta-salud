@@ -27,3 +27,14 @@ Comando: php artisan migrate:fresh --seed
 | medico@posta.test     | personal_medico | password   |
 | recepcion@posta.test  | recepcion       | password   |
 
+
+## Permisos por rol
+
+| Acción                       | Administrador | Personal médico | Recepción |
+|------------------------------|:-------------:|:---------------:|:---------:|
+| Iniciar y cerrar sesión      | ✔             | ✔               | ✔         |
+| Listar y ver pacientes       | ✔             | ✔               | ✔         |
+| Registrar y editar pacientes | ✔             | ✖               | ✔         |
+| Eliminar pacientes           | ✔             | ✖               | ✖         |
+| Gestionar personal médico    | ✔             | ✖               | ✖         |
+| Gestionar usuarios y roles   | ✔             | ✖               | ✖         |

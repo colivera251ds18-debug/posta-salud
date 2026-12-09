@@ -27,7 +27,9 @@
 
 <div class="grid">
     <label>Fecha
+        {{-- min: el calendario no ofrece días pasados (RN03 se valida igual en el servidor) --}}
         <input type="date" name="fecha" value="{{ old('fecha', $fecha) }}"
+               min="{{ today()->toDateString() }}"
                @error('fecha') aria-invalid="true" @enderror>
         @error('fecha') <small>{{ $message }}</small> @enderror
     </label>

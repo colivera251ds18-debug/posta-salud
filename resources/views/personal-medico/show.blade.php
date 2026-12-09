@@ -26,6 +26,8 @@
     @endforelse
 
     <div class="acciones">
+        <a href="{{ route('agenda', ['medico' => $medico->id]) }}"
+           role="button">Ver agenda</a>
         <a href="{{ route('personal-medico.edit', $medico) }}"
            role="button">Editar</a>
         <form method="POST" action="{{ route('personal-medico.estado', $medico) }}"

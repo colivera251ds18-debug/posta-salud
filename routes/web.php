@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\CitaController;
 use App\Http\Controllers\PacienteController;
 use App\Http\Controllers\PersonalMedicoController;
@@ -55,4 +56,6 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('citas', CitaController::class)
         ->only(['index', 'show']);
+
+    Route::get('agenda', [AgendaController::class, 'index'])->name('agenda');
 });

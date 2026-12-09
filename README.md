@@ -38,3 +38,19 @@ Comando: php artisan migrate:fresh --seed
 | Eliminar pacientes           | ✔             | ✖               | ✖         |
 | Gestionar personal médico    | ✔             | ✖               | ✖         |
 | Gestionar usuarios y roles   | ✔             | ✖               | ✖         |
+
+## Permisos sobre citas (Guía 06)
+
+| Acción                        | Administrador        | Personal médico   | Recepción            | RF / RN              |
+|-------------------------------|:--------------------:|:-----------------:|:--------------------:|----------------------|
+| Ver citas (listado y ficha)   | ✔ todas              | ✔ solo las suyas  | ✔ todas              | RF13                 |
+| Programar y editar citas      | ✔                    | ✖                 | ✔                    | RF10, RN02–RN04, RN06|
+| Confirmar o cancelar          | ✔                    | ✔ solo las suyas  | ✔                    | RF12                 |
+| Consultar la agenda del día   | ✔ cualquier profesional | ✔ la suya      | ✔ cualquier profesional | RF13              |
+
+## Reglas de negocio implementadas en citas
+
+- **RN02** · Cada cita dura 30 minutos (`Cita::DURACION_MINUTOS`), en turnos de 08:00 a 11:30. Un profesional o un paciente no pueden tener dos citas que se crucen; las canceladas no ocupan horario y las citas contiguas sí se permiten.
+- **RN03** · Solo se programan citas en fecha y hora futura (zona horaria `America/Lima`).
+- **RN04** · Solo un profesional activo puede recibir citas.
+- **RN06** · Una cita atendida o cancelada ya no se edita ni cambia de estado (tabla `Cita::TRANSICIONES`).

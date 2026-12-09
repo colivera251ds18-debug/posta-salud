@@ -76,17 +76,60 @@ class CitaController extends Controller
 
     public function show(Cita $cita)
     {
-        //
+        Gate::authorize('view', $cita);
+
+        $cita->load(['paciente', 'personalMedico', 'atencion']);
+
+        return view('citas.show', compact('cita'));
     }
 
     public function edit(Cita $cita)
     {
-        //
+        if (! $cita->esEditable()) {
+            return $this->rechazarEdicion($cita);
+        }
+
+        return view('citas.edit', $this->datosFormulario(
+            $cita, $cita->fecha_hora->toDateString(), $cita->fecha_hora->format('H:i')));
     }
 
     public function update(UpdateCitaRequest $request, Cita $cita)
     {
-        //
+        if (! $cita->esEditable()) {
+            return $this->rechazarEdicion($cita);
+        }
+
+        $cita->update($this->datosDe($request));
+
+        return redirect()->route('citas.show', $cita)
+            ->with('ok', 'Cita actualizada correctamente.');
+    }
+
+    public function cambiarEstado(Request $request, Cita $cita)
+    {
+        Gate::authorize('cambiarEstado', $cita);
+
+        $nuevo = $request->validate([
+            'estado' => ['required', Rule::in(Cita::ESTADOS)],
+        ], [
+            'estado.required' => 'Indica el nuevo estado.',
+            'estado.in'       => 'El estado indicado no es válido.',
+        ])['estado'];
+
+        if (! in_array($nuevo, $cita->transicionesPermitidas(), true)) {
+            return back()->with('error',
+                "No se puede pasar de «{$cita->estado}» a «{$nuevo}».");
+        }
+
+        $cita->update(['estado' => $nuevo]);
+
+        return back()->with('ok', "La cita ahora está {$nuevo}.");
+    }
+
+    private function rechazarEdicion(Cita $cita)
+    {
+        return redirect()->route('citas.show', $cita)->with('error',
+            'Una cita atendida o cancelada ya no se puede editar.');
     }
 
     private function datosFormulario(Cita $cita, ?string $fecha, ?string $hora): array

@@ -3,8 +3,10 @@
 namespace App\Http\Requests;
 
 use App\Models\Cita;
+use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class CitaRequest extends FormRequest
 {
@@ -33,6 +35,35 @@ class CitaRequest extends FormRequest
             'fecha_hora' => ['sometimes', 'date', 'after:now'],
             'motivo'     => ['required', 'string', 'max:200'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            if ($validator->errors()->isNotEmpty()) {
+                return;      // primero deben pasar las reglas básicas
+            }
+
+            $inicio = Carbon::parse($this->input('fecha_hora'));
+            $fin    = $inicio->copy()->addMinutes(Cita::DURACION_MINUTOS);
+            $actual = $this->route('cita');    // null al programar, la cita al editar
+
+            $hayCruce = fn (string $campo, $valor) => Cita::query()
+                ->where($campo, $valor)
+                ->queSeCruzan($inicio, $fin)
+                ->when($actual, fn ($q) => $q->whereKeyNot($actual->getKey()))
+                ->exists();
+
+            if ($hayCruce('personal_medico_id', $this->input('personal_medico_id'))) {
+                $validator->errors()->add('personal_medico_id',
+                    'El profesional ya tiene una cita que se cruza con ese horario.');
+            }
+
+            if ($hayCruce('paciente_id', $this->input('paciente_id'))) {
+                $validator->errors()->add('paciente_id',
+                    'El paciente ya tiene una cita que se cruza con ese horario.');
+            }
+        });
     }
 
     public function messages(): array
